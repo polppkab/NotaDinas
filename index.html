@@ -1,13 +1,20 @@
+
 <!doctype html>
 <html lang="id">
+
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+
     <title>Nota Dinas Satpol PP Kabupaten Sukabumi</title>
 
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
     <style>
+        /* ==============================
+           PENGATURAN DASAR
+        ============================== */
+
         * {
             box-sizing: border-box;
         }
@@ -18,6 +25,10 @@
             color: #1d2939;
             font: 14px Arial, sans-serif;
         }
+
+        /* ==============================
+           HEADER
+        ============================== */
 
         header {
             background: #17365d;
@@ -35,12 +46,18 @@
             color: #d9e4f2;
         }
 
+        /* ==============================
+           LAYOUT UTAMA
+        ============================== */
+
         .wrap {
             max-width: 1400px;
             margin: 18px auto;
             padding: 0 14px;
             display: grid;
-            grid-template-columns: minmax(350px, 1fr) minmax(430px, 1fr);
+            grid-template-columns:
+                minmax(350px, 1fr)
+                minmax(430px, 1fr);
             gap: 16px;
         }
 
@@ -73,6 +90,10 @@
         .full {
             grid-column: 1 / -1;
         }
+
+        /* ==============================
+           FORMULIR
+        ============================== */
 
         label {
             display: block;
@@ -130,6 +151,10 @@
             flex: 0 0 auto;
         }
 
+        /* ==============================
+           TOMBOL
+        ============================== */
+
         .btn {
             border: 0;
             border-radius: 6px;
@@ -159,6 +184,10 @@
             flex-wrap: wrap;
             margin-top: 14px;
         }
+
+        /* ==============================
+           KARTU DAN PENCARIAN
+        ============================== */
 
         .card {
             border: 1px solid #e1e7ef;
@@ -193,6 +222,10 @@
             background: #edf3fa;
         }
 
+        /* ==============================
+           PRATINJAU DOKUMEN
+        ============================== */
+
         .preview {
             background: #dfe5ec;
             padding: 12px;
@@ -210,29 +243,6 @@
             font: 12px 'Times New Roman', serif;
             color: #111;
             line-height: 1.4;
-            overflow-wrap: anywhere;
-            word-wrap: break-word;
-        }
-
-        .paper .indent {
-            white-space: pre-wrap;
-            overflow-wrap: anywhere;
-            word-break: normal;
-        }
-
-        .paper .para,
-        .paper .docsec li {
-            overflow-wrap: anywhere;
-            word-break: normal;
-        }
-
-        .paper .docsec ol {
-            padding-left: 28px;
-            margin-top: 6px;
-        }
-
-        .paper .docsec li {
-            padding-left: 2px;
         }
 
         .dochead {
@@ -303,6 +313,10 @@
             background: #ddd;
         }
 
+        /* ==============================
+           TANDA TANGAN DAN FOTO
+        ============================== */
+
         .signature {
             margin: 28px 0 0 auto;
             width: 230px;
@@ -336,6 +350,10 @@
             padding: 3px;
         }
 
+        /* ==============================
+           STATUS
+        ============================== */
+
         .status {
             margin-top: 10px;
             font-size: 12px;
@@ -348,6 +366,10 @@
         .err {
             color: #b42318;
         }
+
+        /* ==============================
+           RESPONSIVE
+        ============================== */
 
         @media (max-width: 920px) {
             .wrap {
@@ -362,22 +384,40 @@
 </head>
 
 <body>
+
+    <!-- ==============================
+         HEADER APLIKASI
+    ============================== -->
+
     <header>
-        <div style="display:flex; align-items:center; gap:13px">
+        <div style="display:flex;align-items:center;gap:13px">
+
             <img
                 src="assets/logo-sukabumi.png"
                 alt="Lambang Kabupaten Sukabumi"
-                style="width:48px; height:58px; object-fit:contain; background:#fff; border-radius:4px; padding:2px"
+                style="width:48px;height:58px;object-fit:contain;background:#fff;border-radius:4px;padding:2px"
             >
+
             <div>
                 <h1>NOTA DINAS SATPOL PP KABUPATEN SUKABUMI</h1>
                 <p>Formulir pembuatan surat · Word, PDF, dan ekspor data Excel</p>
             </div>
+
         </div>
     </header>
 
+    <!-- ==============================
+         KONTEN UTAMA
+    ============================== -->
+
     <div class="wrap">
+
+        <!-- ==============================
+             PANEL FORMULIR
+        ============================== -->
+
         <section class="panel">
+
             <h2>Formulir Nota Dinas</h2>
 
             <div class="field">
@@ -389,14 +429,21 @@
             </div>
 
             <div class="grid">
+
                 <div class="field">
                     <label>Dari</label>
-                    <input id="dari" value="Ahli Pertama - Analis Kebijakan">
+                    <input
+                        id="dari"
+                        value="Ahli Pertama - Analis Kebijakan"
+                    >
                 </div>
 
                 <div class="field">
                     <label>Nomor Surat</label>
-                    <input id="nomor" value="      /     /Sekrt-2026">
+                    <input
+                        id="nomor"
+                        value="      /     /Sekrt-2026"
+                    >
                 </div>
 
                 <div class="field">
@@ -415,16 +462,26 @@
 
                 <div class="field">
                     <label>Lampiran (jumlah berkas)</label>
-                    <input id="lampiran" placeholder="Contoh: 1 (satu) Berkas">
+                    <input
+                        id="lampiran"
+                        placeholder="Contoh: 1 (satu) Berkas"
+                    >
                 </div>
 
                 <div class="field full">
                     <label>Hal</label>
-                    <textarea id="hal" placeholder="Judul / perihal nota dinas"></textarea>
+                    <textarea
+                        id="hal"
+                        placeholder="Judul / perihal nota dinas"
+                    ></textarea>
                 </div>
+
             </div>
 
+            <!-- DASAR -->
+
             <div class="section">
+
                 <h3>A. Dasar</h3>
 
                 <div class="field">
@@ -441,15 +498,26 @@
                     <label>Nomor 3 (manual)</label>
                     <textarea id="dasar3"></textarea>
                 </div>
+
             </div>
 
-            <div class="section">
-                <h3>B. Tujuan Kegiatan</h3>
-                <textarea id="tujuan" placeholder="Uraian tujuan kegiatan"></textarea>
+            <!-- TUJUAN KEGIATAN -->
 
-                <h3 style="margin-top:12px">1. Waktu dan Tempat Pelaksanaan</h3>
+            <div class="section">
+
+                <h3>B. Tujuan Kegiatan</h3>
+
+                <textarea
+                    id="tujuan"
+                    placeholder="Uraian tujuan kegiatan"
+                ></textarea>
+
+                <h3 style="margin-top:12px">
+                    1. Waktu dan Tempat Pelaksanaan
+                </h3>
 
                 <div class="grid">
+
                     <div class="field">
                         <label>Tanggal kegiatan</label>
                         <input id="tglKegiatan" type="date">
@@ -457,61 +525,101 @@
 
                     <div class="field">
                         <label>Waktu mulai</label>
-                        <input id="jamMulai" type="time" value="08:00">
+                        <input
+                            id="jamMulai"
+                            type="time"
+                            value="08:00"
+                        >
                     </div>
 
                     <div class="field">
                         <label>Waktu selesai</label>
+
                         <select id="modeSelesai">
                             <option value="Selesai">Selesai</option>
                             <option value="jam">Pilih jam</option>
                         </select>
+
                         <input
                             id="jamSelesai"
                             type="time"
-                            style="display:none; margin-top:5px"
+                            style="display:none;margin-top:5px"
                         >
                     </div>
 
                     <div class="field">
                         <label>Tempat</label>
-                        <input id="tempat" placeholder="Tempat kegiatan">
+                        <input
+                            id="tempat"
+                            placeholder="Tempat kegiatan"
+                        >
                     </div>
+
                 </div>
 
                 <h3 style="margin-top:12px">2. Personil</h3>
+
                 <div class="hint">
-                    Pencarian langsung dari sheet PIC. Ketik satu huruf untuk memfilter nama.
+                    Pencarian langsung dari sheet PIC.
+                    Ketik satu huruf untuk memfilter nama.
                 </div>
 
                 <div id="people"></div>
-                <button class="btn light" type="button" onclick="addPerson()">
+
+                <button
+                    class="btn light"
+                    type="button"
+                    onclick="addPerson()"
+                >
                     + Tambah Personil
                 </button>
+
             </div>
 
+            <!-- HASIL KEGIATAN -->
+
             <div class="section">
+
                 <h3>C. Hasil Kegiatan</h3>
+
                 <div id="results"></div>
-                <button class="btn light" type="button" onclick="addResult()">
+
+                <button
+                    class="btn light"
+                    type="button"
+                    onclick="addResult()"
+                >
                     + Tambah Hasil Kegiatan
                 </button>
+
             </div>
 
+            <!-- TANDA TANGAN -->
+
             <div class="section">
+
                 <h3>Tanda Tangan</h3>
+
                 <label>Cari penandatangan dari PIC</label>
 
                 <div class="suggest">
+
                     <input
                         id="signSearch"
                         placeholder="Ketik nama pegawai..."
                         autocomplete="off"
                     >
-                    <div id="signOptions" class="suggestbox" hidden></div>
+
+                    <div
+                        id="signOptions"
+                        class="suggestbox"
+                        hidden
+                    ></div>
+
                 </div>
 
                 <div class="grid" style="margin-top:8px">
+
                     <div class="field">
                         <label>Jabatan (otomatis dari kolom E PIC)</label>
                         <input id="jabatanTtd">
@@ -526,55 +634,109 @@
                         <label>NIP</label>
                         <input id="nipTtd">
                     </div>
+
                 </div>
+
             </div>
 
+            <!-- DOKUMENTASI FOTO -->
+
             <div class="section">
+
                 <h3>Dokumentasi Foto</h3>
-                <input id="photos" type="file" accept="image/*" multiple>
+
+                <input
+                    id="photos"
+                    type="file"
+                    accept="image/*"
+                    multiple
+                >
 
                 <div class="hint">
-                    Foto akan diunggah ke Google Drive dan dimasukkan ke halaman dokumentasi Word/PDF.
+                    Foto akan diunggah ke Google Drive dan dimasukkan
+                    ke halaman dokumentasi Word/PDF.
                     Sheet Data tetap hanya 11 kolom.
                 </div>
 
                 <div id="photoList" class="muted"></div>
+
             </div>
 
+            <!-- TOMBOL AKSI -->
+
             <div class="actions">
-                <button class="btn" onclick="updatePreview()">Perbarui Pratinjau</button>
-                <button class="btn gold" onclick="saveAndExport()">Simpan &amp; Buat Word + PDF</button>
-                <button class="btn light" onclick="exportSheetData()">Ekspor Sheet Data (.xlsx)</button>
-                <button class="btn light" onclick="loadHistory()">Riwayat Surat</button>
+
+                <button class="btn" onclick="updatePreview()">
+                    Perbarui Pratinjau
+                </button>
+
+                <button class="btn gold" onclick="saveAndExport()">
+                    Simpan & Buat Word + PDF
+                </button>
+
+                <button class="btn light" onclick="exportSheetData()">
+                    Ekspor Sheet Data (.xlsx)
+                </button>
+
+                <button class="btn light" onclick="loadHistory()">
+                    Riwayat Surat
+                </button>
+
             </div>
 
             <div id="status" class="status"></div>
             <div id="history" class="muted"></div>
+
         </section>
 
+        <!-- ==============================
+             PANEL PRATINJAU
+        ============================== -->
+
         <section class="panel">
+
             <h2>Pratinjau Surat</h2>
+
             <div class="preview">
                 <div class="paper" id="paper"></div>
             </div>
+
         </section>
+
     </div>
 
+    <!-- ==============================
+         JAVASCRIPT
+    ============================== -->
+
     <script>
-        /* GANTI URL INI setelah deploy Code.gs sebagai Web App */
+
+        /* ==============================
+           KONFIGURASI API
+        ============================== */
+
+        // GANTI URL INI setelah deploy Code.gs sebagai Web App
+
         const API_URL = 'TEMPEL_URL_WEB_APP_APPS_SCRIPT_DI_SINI';
 
         const $ = id => document.getElementById(id);
 
         let staff = [];
         let persons = [];
+
         let results = [
             'Terlaporkannya data Pegawai yang sudah Pensiun',
             'Terlaksananya tugas dengan baik sesuai perintah'
         ];
+
         let photos = [];
 
+        /* ==============================
+           TANGGAL DEFAULT
+        ============================== */
+
         const now = new Date();
+
         const today =
             now.getFullYear() + '-' +
             String(now.getMonth() + 1).padStart(2, '0') + '-' +
@@ -583,19 +745,36 @@
         $('tanggal').value = today;
         $('tglKegiatan').value = today;
 
+        /* ==============================
+           STATUS APLIKASI
+        ============================== */
+
         function status(t, kind = '') {
             $('status').className = 'status ' + kind;
             $('status').textContent = t;
         }
 
+        /* ==============================
+           JSONP API
+        ============================== */
+
         function jsonp(params) {
+
             return new Promise((resolve, reject) => {
-                const cb = 'cb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+
+                const cb =
+                    'cb_' + Date.now() + '_' +
+                    Math.floor(Math.random() * 10000);
+
                 const sc = document.createElement('script');
 
                 const timer = setTimeout(() => {
                     clean();
-                    reject(Error('Koneksi API timeout. Periksa URL dan izin deployment.'));
+
+                    reject(
+                        Error('Koneksi API timeout. Periksa URL dan izin deployment.')
+                    );
+
                 }, 20000);
 
                 function clean() {
@@ -614,45 +793,79 @@
                     reject(Error('Gagal menghubungi Apps Script API'));
                 };
 
-                sc.src = API_URL + '?' +
+                sc.src =
+                    API_URL + '?' +
                     new URLSearchParams({
                         ...params,
                         callback: cb
                     }).toString();
 
                 document.body.appendChild(sc);
+
             });
+
         }
 
-        async function init() {
-            if (API_URL.startsWith('TEMPEL')) {
-                status('Masukkan URL Web App Apps Script pada variabel API_URL.', 'err');
-                staff = sampleStaff();
-            } else {
-                try {
-                    let r = await jsonp({ action: 'pegawai' });
+        /* ==============================
+           INISIALISASI APLIKASI
+        ============================== */
 
-                    if (!r.ok) {
-                        throw Error(r.message);
-                    }
+        async function init() {
+
+            if (API_URL.startsWith('TEMPEL')) {
+
+                status(
+                    'Masukkan URL Web App Apps Script pada variabel API_URL.',
+                    'err'
+                );
+
+                staff = sampleStaff();
+
+            } else {
+
+                try {
+
+                    let r = await jsonp({
+                        action: 'pegawai'
+                    });
+
+                    if (!r.ok) throw Error(r.message);
 
                     staff = r.data;
-                    status('Terhubung. ' + staff.length + ' data pegawai dimuat dari PIC.', 'ok');
-                } catch (e) {
-                    staff = sampleStaff();
+
                     status(
-                        e.message + ' Pratinjau memakai data contoh sementara.',
+                        'Terhubung. ' +
+                        staff.length +
+                        ' data pegawai dimuat dari PIC.',
+                        'ok'
+                    );
+
+                } catch (e) {
+
+                    staff = sampleStaff();
+
+                    status(
+                        e.message +
+                        ' Pratinjau memakai data contoh sementara.',
                         'err'
                     );
+
                 }
+
             }
 
             addPerson();
             drawResults();
             updatePreview();
+
         }
 
+        /* ==============================
+           DATA PEGAWAI CONTOH
+        ============================== */
+
         function sampleStaff() {
+
             return [
                 {
                     nama: 'Deni Yudono, SKM., MM.Kp.',
@@ -665,20 +878,25 @@
                     jabatan: 'Ahli Pertama - Analis Kebijakan'
                 }
             ];
+
         }
 
-        const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({
-            '&': '&amp;',
-            '<': '&lt;',
-            '>': '&gt;',
-            '"': '&quot;',
-            "'": '&#39;'
-        }[c]));
+        /* ==============================
+           FORMAT DAN PENGAMANAN TEKS
+        ============================== */
+
+        const esc = s =>
+            String(s ?? '').replace(/[&<>"']/g, c => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;'
+            }[c]));
 
         function dateId(s, weekday = false) {
-            if (!s) {
-                return '';
-            }
+
+            if (!s) return '';
 
             let d = new Date(s + 'T00:00:00');
 
@@ -686,35 +904,58 @@
                 'id-ID',
                 weekday
                     ? { weekday: 'long' }
-                    : { day: '2-digit', month: 'long', year: 'numeric' }
+                    : {
+                        day: '2-digit',
+                        month: 'long',
+                        year: 'numeric'
+                    }
             );
+
         }
 
+        /* ==============================
+           PERSONIL
+        ============================== */
+
         function addPerson() {
+
             persons.push(null);
             drawPeople();
+
         }
 
         function drawPeople() {
+
             $('people').innerHTML = persons.map((p, i) => `
+
                 <div class="card">
+
                     <div class="row">
+
                         <div class="suggest">
+
                             <input
                                 placeholder="Cari nama pegawai..."
                                 value="${esc(p?.nama || '')}"
-                                oninput="searchStaff(${i}, this.value)"
+                                oninput="searchStaff(${i},this.value)"
                                 autocomplete="off"
                             >
-                            <div class="suggestbox" id="personOpt${i}" hidden></div>
+
+                            <div
+                                class="suggestbox"
+                                id="personOpt${i}"
+                                hidden
+                            ></div>
+
                         </div>
 
                         <button
                             class="btn red"
-                            onclick="persons.splice(${i}, 1); drawPeople(); updatePreview()"
+                            onclick="persons.splice(${i},1);drawPeople();updatePreview()"
                         >
                             Hapus
                         </button>
+
                     </div>
 
                     <div class="muted">
@@ -723,11 +964,15 @@
                             : 'Belum dipilih'
                         }
                     </div>
+
                 </div>
+
             `).join('');
+
         }
 
         function searchStaff(i, q) {
+
             let box = $('personOpt' + i);
 
             if (!q) {
@@ -742,36 +987,60 @@
             );
 
             box.innerHTML = matches.slice(0, 30).map(p => `
-                <div onclick="persons[${i}]=${JSON.stringify(p).replace(/"/g, '&quot;')}; drawPeople(); updatePreview()">
+
+                <div
+                    onclick="persons[${i}]=${JSON.stringify(p).replace(/"/g, '&quot;')};drawPeople();updatePreview()"
+                >
                     ${esc(p.nama)}
                     <small>(${esc(p.nip)})</small>
                 </div>
+
             `).join('') || '<div>Tidak ditemukan</div>';
 
             box.hidden = false;
+
         }
 
+        /* ==============================
+           HASIL KEGIATAN
+        ============================== */
+
         function drawResults() {
+
             $('results').innerHTML = results.map((v, i) => `
+
                 <div class="card row">
-                    <textarea onchange="results[${i}]=this.value; updatePreview()">${esc(v)}</textarea>
+
+                    <textarea
+                        onchange="results[${i}]=this.value;updatePreview()"
+                    >${esc(v)}</textarea>
 
                     <button
                         class="btn red"
-                        onclick="results.splice(${i}, 1); drawResults(); updatePreview()"
+                        onclick="results.splice(${i},1);drawResults();updatePreview()"
                     >
                         Hapus
                     </button>
+
                 </div>
+
             `).join('');
+
         }
 
         function addResult() {
+
             results.push('');
             drawResults();
+
         }
 
+        /* ==============================
+           PENANDATANGAN
+        ============================== */
+
         $('signSearch').addEventListener('input', () => {
+
             let q = $('signSearch').value.toLowerCase();
             let box = $('signOptions');
 
@@ -785,58 +1054,80 @@
             );
 
             box.innerHTML = a.slice(0, 30).map(p => `
+
                 <div onclick="chooseSigner('${encodeURIComponent(p.nip)}')">
                     ${esc(p.nama)} · ${esc(p.nip)}
                 </div>
+
             `).join('') || '<div>Tidak ditemukan</div>';
 
             box.hidden = false;
+
         });
 
         function chooseSigner(nip) {
-            let p = staff.find(x => x.nip === decodeURIComponent(nip));
 
-            if (!p) {
-                return;
-            }
+            let p = staff.find(
+                x => x.nip === decodeURIComponent(nip)
+            );
+
+            if (!p) return;
 
             $('signSearch').value = p.nama;
             $('namaTtd').value = p.nama;
             $('nipTtd').value = p.nip;
             $('jabatanTtd').value = p.jabatan;
+
             $('signOptions').hidden = true;
 
             updatePreview();
+
         }
 
+        /* ==============================
+           WAKTU SELESAI
+        ============================== */
+
         $('modeSelesai').onchange = () => {
+
             $('jamSelesai').style.display =
-                $('modeSelesai').value === 'jam' ? 'block' : 'none';
+                $('modeSelesai').value === 'jam'
+                    ? 'block'
+                    : 'none';
 
             updatePreview();
+
         };
 
+        /* ==============================
+           DOKUMENTASI FOTO
+        ============================== */
+
         $('photos').onchange = async e => {
+
             photos = [];
 
             for (const f of e.target.files) {
-                if (!f.type.startsWith('image/')) {
-                    continue;
-                }
+
+                if (!f.type.startsWith('image/')) continue;
 
                 let data = await new Promise((res, rej) => {
+
                     let r = new FileReader();
 
                     r.onload = () => {
+
                         let im = new Image();
 
                         im.onload = () => {
+
                             let scale = Math.min(
                                 1,
                                 1600 / Math.max(im.width, im.height)
                             );
 
                             let c = document.createElement('canvas');
+
                             c.width = Math.round(im.width * scale);
                             c.height = Math.round(im.height * scale);
 
@@ -848,15 +1139,20 @@
                                 c.height
                             );
 
-                            res(c.toDataURL('image/jpeg', 0.78));
+                            res(
+                                c.toDataURL('image/jpeg', 0.78)
+                            );
+
                         };
 
                         im.onerror = rej;
                         im.src = r.result;
+
                     };
 
                     r.onerror = rej;
                     r.readAsDataURL(f);
+
                 });
 
                 photos.push({
@@ -864,14 +1160,24 @@
                     dataUrl: data,
                     preview: data
                 });
+
             }
 
-            $('photoList').textContent = photos.map(p => p.name).join(', ');
+            $('photoList').textContent =
+                photos.map(p => p.name).join(', ');
+
             updatePreview();
+
         };
 
+        /* ==============================
+           MENGUMPULKAN DATA FORMULIR
+        ============================== */
+
         function collect() {
+
             return {
+
                 kepada: $('kepada').value,
                 dari: $('dari').value,
                 nomor: $('nomor').value,
@@ -879,53 +1185,91 @@
                 sifat: $('sifat').value,
                 lampiran: $('lampiran').value,
                 hal: $('hal').value,
+
                 dasar1: $('dasar1').value,
                 dasar2: $('dasar2').value,
                 dasar3: $('dasar3').value,
+
                 tujuan: $('tujuan').value,
+
                 tanggalKegiatan: $('tglKegiatan').value,
-                hari: dateId($('tglKegiatan').value, true),
+
+                hari: dateId(
+                    $('tglKegiatan').value,
+                    true
+                ),
+
                 jamMulai: $('jamMulai').value,
-                jamSelesai: $('modeSelesai').value === 'Selesai'
-                    ? 'Selesai'
-                    : $('jamSelesai').value,
+
+                jamSelesai:
+                    $('modeSelesai').value === 'Selesai'
+                        ? 'Selesai'
+                        : $('jamSelesai').value,
+
                 tempat: $('tempat').value,
+
                 personil: persons.filter(Boolean),
+
                 hasil: results.filter(x => x.trim()),
+
                 jabatanTtd: $('jabatanTtd').value,
                 namaTtd: $('namaTtd').value,
                 nipTtd: $('nipTtd').value,
+
                 photos: photos
+
             };
+
         }
 
+        /* ==============================
+           MEMBUAT PRATINJAU SURAT
+        ============================== */
+
         function updatePreview() {
+
             let d = collect();
             let lamp = d.lampiran;
 
             let h = `
+
                 <div
                     class="dochead"
-                    style="display:flex; align-items:center; gap:10px"
+                    style="display:flex;align-items:center;gap:10px"
                 >
+
                     <img
                         src="assets/logo-sukabumi.png"
-                        style="width:60px; height:72px; object-fit:contain"
+                        style="width:60px;height:72px;object-fit:contain"
                     >
 
                     <div style="flex:1">
-                        <div class="k1">PEMERINTAH KABUPATEN SUKABUMI</div>
-                        <div class="k2">SATUAN POLISI PAMONG PRAJA</div>
+
+                        <div class="k1">
+                            PEMERINTAH KABUPATEN SUKABUMI
+                        </div>
+
+                        <div class="k2">
+                            SATUAN POLISI PAMONG PRAJA
+                        </div>
+
                         <small>
-                            Jalan Jaksa Agung R Soeprapto Nomor 4 Cimanggu Palabuhanratu 43364 Telp/Fax<br>
-                            (0266) 435724 Email : satpolppkabsukabumi@gmail.com
+                            Jalan Jaksa Agung R Soeprapto Nomor 4
+                            Cimanggu Palabuhanratu 43364 Telp/Fax<br>
+                            (0266) 435724 Email :
+                            satpolppkabsukabumi@gmail.com
                         </small>
+
                     </div>
+
                 </div>
 
-                <div class="doctitle">NOTA DINAS</div>
+                <div class="doctitle">
+                    NOTA DINAS
+                </div>
 
                 <div class="meta">
+
                     ${[
                         ['Kepada', d.kepada],
                         ['Dari', d.dari],
@@ -939,6 +1283,7 @@
                         <div>:</div>
                         <div>${esc(x[1])}</div>
                     `).join('')}
+
                 </div>
 
                 <div class="rule"></div>
@@ -949,36 +1294,52 @@
                 </div>
 
                 <div class="docsec">
+
                     <b>a. Dasar</b>
+
                     <ol>
+
                         ${[d.dasar1, d.dasar2, d.dasar3]
                             .filter(x => x.trim())
                             .map(x => `<li>${esc(x)}</li>`)
                             .join('')}
+
                     </ol>
+
                 </div>
 
                 <div class="docsec">
+
                     <b>b. Tujuan Kegiatan</b>
-                    <div class="indent">${esc(d.tujuan)}</div>
+
+                    <div class="indent">
+                        ${esc(d.tujuan)}
+                    </div>
 
                     <p>1. Waktu dan Tempat Pelaksanaan</p>
 
                     <div class="indent">
+
                         Hari&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:
                         ${dateId(d.tanggalKegiatan, true)}<br>
+
                         Tanggal&nbsp;&nbsp;&nbsp;:
                         ${dateId(d.tanggalKegiatan)}<br>
+
                         Waktu&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:
-                        ${esc(d.jamMulai)} WIB s.d ${esc(d.jamSelesai)}
+                        ${esc(d.jamMulai)} WIB s.d
+                        ${esc(d.jamSelesai)}
                         ${d.jamSelesai === 'Selesai' ? '' : ' WIB'}<br>
+
                         Tempat&nbsp;&nbsp;&nbsp;:
                         ${esc(d.tempat)}
+
                     </div>
 
                     <p>2. Personil</p>
 
                     <table class="doctable">
+
                         <tr>
                             <th>NO</th>
                             <th>NAMA</th>
@@ -987,85 +1348,157 @@
                         </tr>
 
                         ${d.personil.map((p, i) => `
+
                             <tr>
                                 <td>${i + 1}</td>
                                 <td>${esc(p.nama)}</td>
                                 <td>${esc(p.nip)}</td>
                                 <td>${esc(p.jabatan)}</td>
                             </tr>
+
                         `).join('')}
+
                     </table>
+
                 </div>
 
                 <div class="docsec">
+
                     <b>c. Hasil Kegiatan</b>
+
                     <ul>
-                        ${d.hasil.map(x => `<li>${esc(x)}</li>`).join('')}
+
+                        ${d.hasil.map(x => `
+                            <li>${esc(x)}</li>
+                        `).join('')}
+
                     </ul>
+
                 </div>
 
                 <div class="para">
-                    Demikian kami sampaikan sebagai bahan pengambilan kebijakan,
-                    dan atas perhatiannya kami sampaikan terimakasih.
+
+                    Demikian kami sampaikan sebagai bahan pengambilan
+                    kebijakan, dan atas perhatiannya kami sampaikan
+                    terimakasih.
+
                 </div>
 
                 <div class="signature">
+
                     ${esc(d.jabatanTtd)}
+
                     <div class="sigspace"></div>
-                    <b><u>${esc(d.namaTtd)}</u></b><br>
+
+                    <b>
+                        <u>${esc(d.namaTtd)}</u>
+                    </b>
+
+                    <br>
+
                     NIP. ${esc(d.nipTtd)}
+
                 </div>
 
                 ${d.photos.length ? `
+
                     <div class="appendix">
+
                         <h2>DOKUMENTASI KEGIATAN</h2>
 
                         <div class="photos">
-                            ${d.photos.map(p => `<img src="${p.preview}">`).join('')}
+
+                            ${d.photos.map(p => `
+                                <img src="${p.preview}">
+                            `).join('')}
+
                         </div>
+
                     </div>
+
                 ` : ''}
+
             `;
 
             $('paper').innerHTML = h;
+
         }
 
-        document.querySelectorAll('input, textarea, select').forEach(el => {
-            el.addEventListener('change', updatePreview);
+        /* ==============================
+           UPDATE PRATINJAU OTOMATIS
+        ============================== */
 
-            el.addEventListener('input', () => {
-                if (el.id !== 'signSearch') {
-                    updatePreview();
-                }
+        document.querySelectorAll('input,textarea,select')
+            .forEach(el => {
+
+                el.addEventListener('change', updatePreview);
+
+                el.addEventListener('input', () => {
+
+                    if (el.id !== 'signSearch') {
+                        updatePreview();
+                    }
+
+                });
+
             });
-        });
+
+        /* ==============================
+           EKSPOR DATA EXCEL
+        ============================== */
 
         async function exportSheetData() {
+
             if (API_URL.startsWith('TEMPEL')) {
+
                 status('Isi API_URL terlebih dahulu.', 'err');
                 return;
+
             }
 
             status('Menyiapkan file Excel dari seluruh sheet Data...');
 
             try {
-                let r = await jsonp({ action: 'exportData' });
 
-                if (!r.ok) {
-                    throw Error(r.message);
-                }
+                let r = await jsonp({
+                    action: 'exportData'
+                });
+
+                if (!r.ok) throw Error(r.message);
 
                 window.open(r.data.url, '_blank');
-                status('File Excel seluruh sheet Data siap diunduh.', 'ok');
+
+                status(
+                    'File Excel seluruh sheet Data siap diunduh.',
+                    'ok'
+                );
+
             } catch (e) {
-                status('Ekspor Excel gagal: ' + e.message, 'err');
+
+                status(
+                    'Ekspor Excel gagal: ' + e.message,
+                    'err'
+                );
+
             }
+
         }
 
+        /* ==============================
+           SIMPAN DAN EKSPOR WORD + PDF
+        ============================== */
+
         async function saveAndExport() {
+
             if (API_URL.startsWith('TEMPEL')) {
-                status('Isi API_URL terlebih dahulu setelah deploy Apps Script.', 'err');
+
+                status(
+                    'Isi API_URL terlebih dahulu setelah deploy Apps Script.',
+                    'err'
+                );
+
                 return;
+
             }
 
             let d = collect();
@@ -1077,23 +1510,37 @@
                 !d.tanggalKegiatan ||
                 !d.tempat.trim()
             ) {
+
                 status(
                     'Tanggal surat, Hal, Tanggal Kegiatan, Tempat/Lokasi Kegiatan, dan penandatangan wajib diisi.',
                     'err'
                 );
+
                 return;
+
             }
 
             if (d.personil.length > 20) {
-                status('Maksimal 20 personil untuk satu surat.', 'err');
+
+                status(
+                    'Maksimal 20 personil untuk satu surat.',
+                    'err'
+                );
+
                 return;
+
             }
 
-            status('Mengirim surat dan foto ke Google Drive. Mohon tunggu...');
+            status(
+                'Mengirim surat dan foto ke Google Drive. Mohon tunggu...'
+            );
 
-            let requestId = 'r' + Date.now() + Math.floor(Math.random() * 1000);
+            let requestId =
+                'r' + Date.now() +
+                Math.floor(Math.random() * 1000);
 
             try {
+
                 await fetch(API_URL, {
                     method: 'POST',
                     mode: 'no-cors',
@@ -1110,7 +1557,10 @@
                 let result = null;
 
                 for (let i = 0; i < 60; i++) {
-                    await new Promise(r => setTimeout(r, 1500));
+
+                    await new Promise(r =>
+                        setTimeout(r, 1500)
+                    );
 
                     let s = await jsonp({
                         action: 'status',
@@ -1121,48 +1571,80 @@
                         result = s;
                         break;
                     }
+
                 }
 
                 if (!result) {
+
                     throw Error(
                         'Waktu tunggu habis. Periksa sheet Data dan folder Drive sebelum mengirim ulang.'
                     );
+
                 }
 
                 if (!result.ok) {
                     throw Error(result.message);
                 }
 
-                status('Berhasil disimpan. Membuka hasil Word dan PDF...', 'ok');
+                status(
+                    'Berhasil disimpan. Membuka hasil Word dan PDF...',
+                    'ok'
+                );
 
                 window.open(result.data.word, '_blank');
                 window.open(result.data.pdf, '_blank');
 
                 loadHistory();
+
             } catch (e) {
-                status('Gagal: ' + e.message, 'err');
+
+                status(
+                    'Gagal: ' + e.message,
+                    'err'
+                );
+
             }
+
         }
 
+        /* ==============================
+           RIWAYAT SURAT
+        ============================== */
+
         async function loadHistory() {
-            if (API_URL.startsWith('TEMPEL')) {
-                return;
-            }
+
+            if (API_URL.startsWith('TEMPEL')) return;
 
             try {
-                let r = await jsonp({ action: 'riwayat' });
+
+                let r = await jsonp({
+                    action: 'riwayat'
+                });
 
                 $('history').innerHTML =
                     '<b>Riwayat 50 surat terakhir</b><br>' +
-                    r.data.map(x =>
-                        `${esc(x.tanggal)} · ${esc(x.nomor)} · ${esc(x.hal)}`
-                    ).join('<br>');
+
+                    r.data.map(x => `
+                        ${esc(x.tanggal)} ·
+                        ${esc(x.nomor)} ·
+                        ${esc(x.hal)}
+                    `).join('<br>');
+
             } catch (e) {
+
                 status(e.message, 'err');
+
             }
+
         }
 
+        /* ==============================
+           JALANKAN APLIKASI
+        ============================== */
+
         init();
+
     </script>
+
 </body>
 </html>
