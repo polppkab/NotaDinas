@@ -278,9 +278,12 @@
 
         .meta {
             display: grid;
-            grid-template-columns: 82px 12px 1fr;
+            grid-template-columns: 82px 12px minmax(0, 1fr);
             gap: 3px;
+            width: 100%;
         }
+        .meta > div { min-width: 0; overflow-wrap: anywhere; word-break: normal; }
+        .meta > div:nth-child(3n) { white-space: pre-wrap; }
 
         .rule {
             border-top: 1px solid #222;
@@ -296,9 +299,12 @@
             margin: 10px 0;
         }
 
-        .indent {
-            margin-left: 20px;
-        }
+        .indent { margin-left: 20px; }
+        .when-grid { display:grid; grid-template-columns: 70px 12px minmax(0,1fr); margin-left:20px; column-gap:4px; row-gap:2px; }
+        .when-grid > div { min-width:0; }
+        .when-grid .place-value { white-space:pre-wrap; overflow-wrap:anywhere; padding-left:0; }
+        .doctable td:nth-child(2), .doctable td:nth-child(3) { white-space:nowrap; }
+        .doctable td:nth-child(4) { white-space:normal; overflow-wrap:anywhere; }
 
         .doctable {
             width: 100%;
@@ -558,8 +564,8 @@
             </div>
 
             <div class="actions">
-                <button class="btn" onclick="updatePreview()">Perbarui Pratinjau</button>
-                <button class="btn gold" onclick="saveAndExport()">Simpan &amp; Buat Word + PDF</button>
+                <button class="btn gold" onclick="saveAndExport('word')">Export Word</button>
+                <button class="btn gold" onclick="saveAndExport('pdf')">Export PDF</button>
                 <button class="btn light" onclick="exportSheetData()">Ekspor Sheet Data (.xlsx)</button>
                 <button class="btn light" onclick="loadHistory()">Riwayat Surat</button>
             </div>
@@ -798,6 +804,15 @@
             results.push('');
             drawResults();
         }
+        function addTujuan() {
+            const box = document.createElement('div');
+            box.className = 'card tujuan-row';
+            box.innerHTML = '<textarea class="tujuan-item" placeholder="Uraian tujuan kegiatan"></textarea><button type="button" class="btn red">Hapus</button>';
+            box.querySelector('button').addEventListener('click', () => { box.remove(); updatePreview(); });
+            box.querySelector('textarea').addEventListener('input', updatePreview);
+            $('tujuanList').appendChild(box);
+            updatePreview();
+        }
 
         $('signSearch').addEventListener('input', () => {
             let q = $('signSearch').value.toLowerCase();
@@ -910,7 +925,7 @@
                 dasar1: $('dasar1').value,
                 dasar2: $('dasar2').value,
                 dasar3: $('dasar3').value,
-                tujuan: $('tujuan').value,
+                tujuan: Array.from(document.querySelectorAll('.tujuan-item')).map(x => x.value.trim()).filter(Boolean).join('\n'),
                 ringkasanKegiatan: $('hal').value,
                 tanggalKegiatan: $('tglKegiatan').value,
                 hari: dateId($('tglKegiatan').value, true),
@@ -973,8 +988,7 @@
                 <div class="rule"></div>
 
                 <div class="para">
-                    Disampaikan dengan hormat, melaporkan hasil kegiatan
-                    ${esc(String(d.hal || '').replace(/^Laporan kegiatan\s*/i, '').replace(/^Laporan\s*/i, ''))}, sebagai berikut :
+                    Disampaikan dengan hormat, bersama ini kami melaporkan hasil kegiatan sebagai berikut :
                 </div>
 
                 <div class="docsec">
@@ -989,20 +1003,15 @@
 
                 <div class="docsec">
                     <b>b. Tujuan Kegiatan</b>
-                    <div class="indent">${esc(d.tujuan)}</div>
+                    <div class="indent">${String(d.tujuan || '').split('\n').map(x => `<p>${esc(x)}</p>`).join('')}</div>
 
                     <p>1. Waktu dan Tempat Pelaksanaan</p>
 
-                    <div class="indent">
-                        Hari&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:
-                        ${dateId(d.tanggalKegiatan, true)}<br>
-                        Tanggal&nbsp;&nbsp;&nbsp;:
-                        ${dateId(d.tanggalKegiatan)}<br>
-                        Waktu&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:
-                        ${esc(d.jamMulai)} WIB s.d ${esc(d.jamSelesai)}
-                        ${d.jamSelesai === 'Selesai' ? '' : ' WIB'}<br>
-                        Tempat&nbsp;&nbsp;&nbsp;:
-                        ${esc(d.tempat)}
+                    <div class="when-grid">
+                        <div>Hari</div><div>:</div><div>${dateId(d.tanggalKegiatan, true)}</div>
+                        <div>Tanggal</div><div>:</div><div>${dateId(d.tanggalKegiatan)}</div>
+                        <div>Waktu</div><div>:</div><div>${esc(d.jamMulai)} WIB s.d ${esc(d.jamSelesai)}${d.jamSelesai === 'Selesai' ? '' : ' WIB'}</div>
+                        <div>Tempat</div><div>:</div><div class="place-value">${esc(d.tempat)}</div>
                     </div>
 
                     <p>2. Personil</p>
@@ -1090,7 +1099,7 @@
             }
         }
 
-        async function saveAndExport() {
+        async function saveAndExport(exportType = 'word') {
             if (API_URL.startsWith('TEMPEL')) {
                 status('Isi API_URL terlebih dahulu setelah deploy Apps Script.', 'err');
                 return;
@@ -1117,7 +1126,7 @@
                 return;
             }
 
-            status('Mengirim surat dan foto ke Google Drive. Mohon tunggu...');
+            status('Menyimpan surat dan foto, lalu menyiapkan file ' + exportType.toUpperCase() + '...');
 
             let requestId = 'r' + Date.now() + Math.floor(Math.random() * 1000);
 
@@ -1161,10 +1170,9 @@
                     throw Error(result.message);
                 }
 
-                status('Berhasil disimpan. Membuka hasil Word dan PDF...', 'ok');
-
-                window.open(result.data.word, '_blank');
-                window.open(result.data.pdf, '_blank');
+                const chosenUrl = exportType === 'pdf' ? result.data.pdf : result.data.word;
+                status('Surat tersimpan di folder arsip Google Drive. Membuka file ' + exportType.toUpperCase() + '.', 'ok');
+                window.open(chosenUrl, '_blank');
 
                 loadHistory();
             } catch (e) {
