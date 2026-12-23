@@ -849,6 +849,7 @@
             $('namaTtd').value = p.nama;
             $('nipTtd').value = p.nip;
             $('jabatanTtd').value = p.jabatan;
+            $('dari').value = p.jabatan;
             $('signOptions').hidden = true;
 
             updatePreview();
@@ -918,7 +919,8 @@
         function collect() {
             return {
                 kepada: $('kepada').value,
-                dari: $('dari').value,
+                // Kotak Dari selalu mengikuti jabatan penandatangan.
+                dari: $('jabatanTtd').value,
                 nomor: $('nomor').value,
                 tanggal: $('tanggal').value,
                 sifat: $('sifat').value,
@@ -1070,9 +1072,15 @@
         }
 
         document.querySelectorAll('input, textarea, select').forEach(el => {
-            el.addEventListener('change', updatePreview);
+            el.addEventListener('change', () => {
+                if (el.id === 'jabatanTtd') $('dari').value = el.value;
+                updatePreview();
+            });
 
             el.addEventListener('input', () => {
+                if (el.id === 'jabatanTtd') {
+                    $('dari').value = el.value;
+                }
                 if (el.id !== 'signSearch') {
                     updatePreview();
                 }
