@@ -466,8 +466,8 @@
 
             <div class="section">
                 <h3>B. Tujuan Kegiatan</h3>
-                <label>Uraian tujuan kegiatan</label>
-                <textarea id="tujuan" placeholder="Uraian tujuan kegiatan"></textarea>
+                <div id="tujuanList"></div>
+                <button class="btn light" type="button" onclick="addTujuan()">+ Tambah Tujuan Kegiatan</button>
 
                 <h3 style="margin-top:12px">1. Waktu dan Tempat Pelaksanaan</h3>
 
@@ -564,9 +564,10 @@
             </div>
 
             <div class="actions">
-                <button class="btn gold" onclick="saveAndExport('word')">Export Word</button>
-                <button class="btn gold" onclick="saveAndExport('pdf')">Export PDF</button>
-                <button class="btn light" onclick="exportSheetData()">Ekspor Sheet Data (.xlsx)</button>
+                <button class="btn gold" type="button" onclick="saveNotaOnly()">Simpan Surat</button>
+                <button class="btn gold" type="button" id="downloadWordBtn" onclick="downloadSaved('word')" disabled>Download Word</button>
+                <button class="btn light" type="button" id="downloadPdfBtn" onclick="downloadSaved('pdf')" disabled>Download PDF</button>
+                <button class="btn light" type="button" onclick="exportSheetData()">Ekspor Sheet Data (.xlsx)</button>
                 <button class="btn light" onclick="loadHistory()">Riwayat Surat</button>
             </div>
 
@@ -670,6 +671,7 @@
             }
 
             addPerson();
+            addTujuan();
             drawResults();
             updatePreview();
         }
@@ -1099,85 +1101,64 @@
             }
         }
 
-        async function saveAndExport(exportType = 'word') {
+        let savedDocumentLinks = null;
+
+        async function saveNotaOnly() {
             if (API_URL.startsWith('TEMPEL')) {
                 status('Isi API_URL terlebih dahulu setelah deploy Apps Script.', 'err');
                 return;
             }
-
-            let d = collect();
-
-            if (
-                !d.tanggal ||
-                !d.hal ||
-                !d.namaTtd ||
-                !d.tanggalKegiatan ||
-                !d.tempat.trim()
-            ) {
-                status(
-                    'Tanggal surat, Hal, Tanggal Kegiatan, Tempat/Lokasi Kegiatan, dan penandatangan wajib diisi.',
-                    'err'
-                );
+            const d = collect();
+            if (!d.tanggal || !d.hal || !d.namaTtd || !d.tanggalKegiatan || !d.tempat.trim()) {
+                status('Tanggal surat, Hal, Tanggal Kegiatan, Tempat/Lokasi Kegiatan, dan penandatangan wajib diisi.', 'err');
                 return;
             }
-
+            if (!d.tujuan.trim()) {
+                status('Isi minimal satu uraian Tujuan Kegiatan.', 'err');
+                return;
+            }
             if (d.personil.length > 20) {
                 status('Maksimal 20 personil untuk satu surat.', 'err');
                 return;
             }
-
-            status('Menyimpan surat dan foto, lalu menyiapkan file ' + exportType.toUpperCase() + '...');
-
-            let requestId = 'r' + Date.now() + Math.floor(Math.random() * 1000);
-
+            status('Menyimpan surat dan membuat file Word/PDF...');
+            const requestId = 'r' + Date.now() + Math.floor(Math.random() * 1000);
             try {
                 await fetch(API_URL, {
-                    method: 'POST',
-                    mode: 'no-cors',
-                    headers: {
-                        'Content-Type': 'text/plain;charset=utf-8'
-                    },
-                    body: JSON.stringify({
-                        action: 'save',
-                        requestId,
-                        data: d
-                    })
+                    method: 'POST', mode: 'no-cors',
+                    headers: {'Content-Type':'text/plain;charset=utf-8'},
+                    body: JSON.stringify({action:'save', requestId, data:d})
                 });
-
                 let result = null;
-
-                for (let i = 0; i < 60; i++) {
+                for (let i=0; i<60; i++) {
                     await new Promise(r => setTimeout(r, 1500));
-
-                    let s = await jsonp({
-                        action: 'status',
-                        requestId
-                    });
-
-                    if (!s.pending) {
-                        result = s;
-                        break;
-                    }
+                    const st = await jsonp({action:'status', requestId});
+                    if (!st.pending) { result = st; break; }
                 }
-
-                if (!result) {
-                    throw Error(
-                        'Waktu tunggu habis. Periksa sheet Data dan folder Drive sebelum mengirim ulang.'
-                    );
-                }
-
-                if (!result.ok) {
-                    throw Error(result.message);
-                }
-
-                const chosenUrl = exportType === 'pdf' ? result.data.pdf : result.data.word;
-                status('Surat tersimpan di folder arsip Google Drive. Membuka file ' + exportType.toUpperCase() + '.', 'ok');
-                window.open(chosenUrl, '_blank');
-
+                if (!result) throw Error('Waktu tunggu habis. Periksa Sheet Data dan folder arsip sebelum menyimpan ulang.');
+                if (!result.ok) throw Error(result.message);
+                savedDocumentLinks = result.data;
+                $('downloadWordBtn').disabled = !savedDocumentLinks.word;
+                $('downloadPdfBtn').disabled = !savedDocumentLinks.pdf;
+                status('Surat berhasil disimpan. Klik Download Word atau Download PDF untuk mengunduh hasilnya.', 'ok');
                 loadHistory();
             } catch (e) {
-                status('Gagal: ' + e.message, 'err');
+                status('Gagal menyimpan: ' + e.message, 'err');
             }
+        }
+
+        function downloadSaved(type) {
+            if (!savedDocumentLinks) {
+                status('Simpan surat terlebih dahulu sebelum mengunduh.', 'err');
+                return;
+            }
+            const url = type === 'pdf' ? savedDocumentLinks.pdf : savedDocumentLinks.word;
+            if (!url) {
+                status('Tautan file ' + type.toUpperCase() + ' tidak tersedia.', 'err');
+                return;
+            }
+            window.open(url, '_blank', 'noopener');
+            status('File ' + type.toUpperCase() + ' dibuka. Pilih Download pada halaman file jika unduhan tidak dimulai otomatis.', 'ok');
         }
 
         async function loadHistory() {
