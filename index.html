@@ -201,14 +201,14 @@
         }
 
         @page {
-            size: A4;
+            size: 8.5in 13in;
             margin: 0;
         }
 
         .paper {
             width: 100%;
-            max-width: 794px;
-            min-height: 1123px;
+            max-width: 816px;
+            min-height: 1248px;
             margin: auto;
             background: white;
             padding: 42px 50px;
@@ -582,6 +582,9 @@
             </div>
         </section>
     </div>
+
+    <!-- Pembuat DOCX di browser. Tidak mengubah proses penyimpanan data di Apps Script. -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html-docx-js/0.3.1/html-docx.js"></script>
 
     <script>
         /* GANTI URL INI setelah deploy Code.gs sebagai Web App */
@@ -1129,7 +1132,7 @@
                 status('Maksimal 20 personil untuk satu surat.', 'err');
                 return;
             }
-            status('Menyimpan surat dan membuat file Word/PDF...');
+            status('Menyimpan data surat dan dokumentasi...');
             const requestId = 'r' + Date.now() + Math.floor(Math.random() * 1000);
             try {
                 await fetch(API_URL, {
@@ -1146,7 +1149,7 @@
                 if (!result) throw Error('Waktu tunggu habis. Periksa Sheet Data dan folder arsip sebelum menyimpan ulang.');
                 if (!result.ok) throw Error(result.message);
                 savedDocumentLinks = result.data;
-                $('downloadWordBtn').disabled = !savedDocumentLinks.word;
+                $('downloadWordBtn').disabled = false;
                 $('downloadPdfBtn').disabled = !savedDocumentLinks.pdf;
                 status('Surat berhasil disimpan. Klik Download Word atau Download PDF untuk mengunduh hasilnya.', 'ok');
                 loadHistory();
@@ -1160,13 +1163,113 @@
                 status('Simpan surat terlebih dahulu sebelum mengunduh.', 'err');
                 return;
             }
-            const url = type === 'pdf' ? savedDocumentLinks.pdf : savedDocumentLinks.word;
+
+            if (type === 'word') {
+                try {
+                    if (!window.htmlDocx || typeof window.htmlDocx.asBlob !== 'function') {
+                        throw new Error('Pustaka pembuat Word belum termuat. Periksa koneksi internet lalu muat ulang aplikasi.');
+                    }
+                    const paper = $('paper');
+                    const paperClone = paper.cloneNode(true);
+                    // Ganti layout CSS Grid/Flex pada pratinjau menjadi tabel HTML
+                    // karena tabel lebih konsisten saat dibuka oleh Microsoft Word.
+                    function gridToTable(container, selector, columns) {
+                        const el = container.querySelector(selector);
+                        if (!el) return;
+                        const children = Array.from(el.children);
+                        const table = document.createElement('table');
+                        table.style.width = '100%';
+                        table.style.borderCollapse = 'collapse';
+                        for (let i = 0; i < children.length; i += columns) {
+                            const tr = table.insertRow();
+                            for (let j = 0; j < columns && i + j < children.length; j++) {
+                                const td = tr.insertCell();
+                                td.innerHTML = children[i + j].innerHTML;
+                                td.style.verticalAlign = 'top';
+                                td.style.padding = '1px 3px';
+                                if (j === 0) td.style.width = selector === '.meta' ? '82px' : '70px';
+                                if (j === 1) td.style.width = '12px';
+                            }
+                        }
+                        el.replaceWith(table);
+                    }
+                    gridToTable(paperClone, '.meta', 3);
+                    gridToTable(paperClone, '.when-grid', 3);
+                    const header = paperClone.querySelector('.dochead');
+                    if (header) {
+                        const image = header.querySelector('img');
+                        const textPart = header.querySelector('div');
+                        const table = document.createElement('table');
+                        table.style.width = '100%'; table.style.borderCollapse = 'collapse';
+                        const tr = table.insertRow();
+                        const logoCell = tr.insertCell(); logoCell.style.width = '70px'; logoCell.style.verticalAlign = 'middle';
+                        if (image) logoCell.appendChild(image.cloneNode(true));
+                        const textCell = tr.insertCell(); textCell.style.textAlign = 'center';
+                        if (textPart) textCell.innerHTML = textPart.innerHTML;
+                        table.style.borderBottom = '4px double #111';
+                        header.replaceWith(table);
+                    }
+                    const style = `
+                      <style>
+                        @page { size: 8.5in 13in; margin: 0.55in 0.60in 0.55in 0.60in; }
+                        body { font-family:'Times New Roman'; font-size:12pt; color:#111; line-height:1.4; }
+                        .dochead { text-align:center; border-bottom:4px double #111; padding-bottom:8px; }
+                        .dochead img { width:60px; height:72px; object-fit:contain; }
+                        .dochead .k1 { letter-spacing:3px; font-size:13pt; }
+                        .dochead .k2 { font-size:21pt; font-weight:bold; }
+                        .dochead small { font-size:10pt; }
+                        .doctitle { text-align:center; font-weight:bold; font-size:16pt; margin:22px 0 16px; }
+                        .meta { width:100%; border-collapse:collapse; }
+                        .meta td { vertical-align:top; padding:1px 2px; }
+                        .rule { border-top:1px solid #222; margin:12px 0; }
+                        .para { text-align:justify; margin:12px 7px; }
+                        .docsec { margin:10px 0; }
+                        .indent { margin-left:20px; }
+                        .when-grid { display:table; margin-left:20px; width:95%; }
+                        .when-grid > div { display:table-cell; padding:1px 3px; }
+                        .when-grid > div:nth-child(3n+1) { width:70px; }
+                        .when-grid > div:nth-child(3n+2) { width:12px; }
+                        .doctable { width:100%; border-collapse:collapse; margin:8px 0; }
+                        .doctable th,.doctable td { border:1px solid #333; padding:5px; }
+                        .doctable th { font-weight:bold; text-align:center; }
+                        .doctable td:nth-child(2),.doctable td:nth-child(3) { white-space:nowrap; }
+                        .signature { text-align:center; margin-top:22px; }
+                        .sigspace { height:65px; }
+                        .appendix { page-break-before:always; break-before:page; text-align:center; }
+                        .appendix h2 { font-size:14pt; text-align:center; }
+                        .photos img { max-width:6.8in; max-height:4.4in; object-fit:contain; display:block; margin:12px auto; }
+                        p,li,td,div { overflow-wrap:break-word; }
+                      </style>`;
+                    const html = '<!DOCTYPE html><html><head><meta charset="utf-8">' + style +
+                        '</head><body>' + paperClone.innerHTML + '</body></html>';
+                    const blob = window.htmlDocx.asBlob(html, {
+                        orientation: 'portrait',
+                        pageSize: { width: 12240, height: 18720 },
+                        margins: { top: 792, right: 864, bottom: 792, left: 864 }
+                    });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    const safeNo = String(collect().nomor || 'Nota_Dinas').replace(/[^a-z0-9_-]+/gi, '_');
+                    a.href = url;
+                    a.download = 'Nota_Dinas_' + safeNo + '.docx';
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                    setTimeout(() => URL.revokeObjectURL(url), 30000);
+                    status('File Word dibuat dari tampilan pratinjau dan diunduh. Periksa hasilnya di Microsoft Word.', 'ok');
+                } catch (e) {
+                    status('Pembuatan Word gagal: ' + e.message, 'err');
+                }
+                return;
+            }
+
+            const url = savedDocumentLinks.pdf;
             if (!url) {
-                status('Tautan file ' + type.toUpperCase() + ' tidak tersedia.', 'err');
+                status('Tautan file PDF tidak tersedia.', 'err');
                 return;
             }
             window.open(url, '_blank', 'noopener');
-            status('File ' + type.toUpperCase() + ' dibuka. Pilih Download pada halaman file jika unduhan tidak dimulai otomatis.', 'ok');
+            status('PDF arsip dibuka. Pilih Download pada halaman file jika unduhan tidak dimulai otomatis.', 'ok');
         }
 
         async function loadHistory() {
