@@ -200,17 +200,22 @@
             border-radius: 7px;
         }
 
+        @page {
+            size: A4;
+            margin: 0;
+        }
+
         .paper {
             width: 100%;
             max-width: 794px;
-            min-height: 900px;
+            min-height: 1123px;
             margin: auto;
             background: white;
-            padding: 38px 46px;
+            padding: 42px 50px;
             font: 12px 'Times New Roman', serif;
             color: #111;
             line-height: 1.4;
-            overflow-wrap: anywhere;
+            overflow-wrap: break-word;
             word-wrap: break-word;
         }
 
@@ -218,8 +223,8 @@
             white-space: pre-wrap;
             min-width: 0;
             max-width: 100%;
-            overflow-wrap: anywhere;
-            word-break: break-all;
+            overflow-wrap: break-word;
+            word-break: normal;
         }
 
         .paper .para,
@@ -229,8 +234,8 @@
         .paper .docsec li {
             min-width: 0;
             max-width: 100%;
-            overflow-wrap: anywhere;
-            word-break: break-all;
+            overflow-wrap: break-word;
+            word-break: normal;
         }
 
         .paper .docsec ol,
@@ -326,6 +331,7 @@
         .appendix {
             break-before: page;
             page-break-before: always;
+            page-break-inside: auto;
             text-align: center;
             padding-top: 12px;
         }
@@ -454,6 +460,7 @@
 
             <div class="section">
                 <h3>B. Tujuan Kegiatan</h3>
+                <label>Uraian tujuan kegiatan</label>
                 <textarea id="tujuan" placeholder="Uraian tujuan kegiatan"></textarea>
 
                 <h3 style="margin-top:12px">1. Waktu dan Tempat Pelaksanaan</h3>
@@ -736,6 +743,18 @@
             `).join('');
         }
 
+        function selectPerson(i, encodedNip) {
+            const p = staff.find(x => x.nip === decodeURIComponent(encodedNip));
+            if (!p) return;
+            if (persons.some((x, idx) => idx !== i && x && x.nip && x.nip === p.nip)) {
+                alert('Pegawai tersebut sudah dipilih.');
+                return;
+            }
+            persons[i] = p;
+            drawPeople();
+            updatePreview();
+        }
+
         function searchStaff(i, q) {
             let box = $('personOpt' + i);
 
@@ -751,7 +770,7 @@
             );
 
             box.innerHTML = matches.slice(0, 30).map(p => `
-                <div onclick="persons[${i}]=${JSON.stringify(p).replace(/"/g, '&quot;')}; drawPeople(); updatePreview()">
+                <div onclick="selectPerson(${i}, '${encodeURIComponent(p.nip)}')">
                     ${esc(p.nama)}
                     <small>(${esc(p.nip)})</small>
                 </div>
@@ -892,6 +911,7 @@
                 dasar2: $('dasar2').value,
                 dasar3: $('dasar3').value,
                 tujuan: $('tujuan').value,
+                ringkasanKegiatan: $('hal').value,
                 tanggalKegiatan: $('tglKegiatan').value,
                 hari: dateId($('tglKegiatan').value, true),
                 jamMulai: $('jamMulai').value,
@@ -954,7 +974,7 @@
 
                 <div class="para">
                     Disampaikan dengan hormat, melaporkan hasil kegiatan
-                    ${esc(d.tujuan)}, sebagai berikut :
+                    ${esc(String(d.hal || '').replace(/^Laporan kegiatan\s*/i, '').replace(/^Laporan\s*/i, ''))}, sebagai berikut :
                 </div>
 
                 <div class="docsec">
@@ -1025,15 +1045,14 @@
                     NIP. ${esc(d.nipTtd)}
                 </div>
 
-                ${d.photos.length ? `
-                    <div class="appendix">
-                        <h2>DOKUMENTASI KEGIATAN</h2>
-
+                <div class="appendix">
+                    <h2>DOKUMENTASI KEGIATAN</h2>
+                    ${d.photos.length ? `
                         <div class="photos">
                             ${d.photos.map(p => `<img src="${p.preview}">`).join('')}
                         </div>
-                    </div>
-                ` : ''}
+                    ` : '<p class="muted">Tidak ada foto dokumentasi yang dilampirkan.</p>'}
+                </div>
             `;
 
             $('paper').innerHTML = h;
