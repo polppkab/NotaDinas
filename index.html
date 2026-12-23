@@ -584,7 +584,9 @@
     </div>
 
     <!-- Pembuat DOCX di browser. Tidak mengubah proses penyimpanan data di Apps Script. -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html-docx-js/0.3.1/html-docx.js"></script>
+    <!-- Pustaka DOCX dan ZIP. Versi dipatok agar URL file stabil. -->
+    <script src="https://cdn.jsdelivr.net/npm/html-docx-js@0.3.1/dist/html-docx.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 
     <script>
         /* GANTI URL INI setelah deploy Code.gs sebagai Web App */
@@ -1158,7 +1160,7 @@
             }
         }
 
-        function downloadSaved(type) {
+        async function downloadSaved(type) {
             if (!savedDocumentLinks) {
                 status('Simpan surat terlebih dahulu sebelum mengunduh.', 'err');
                 return;
@@ -1167,7 +1169,10 @@
             if (type === 'word') {
                 try {
                     if (!window.htmlDocx || typeof window.htmlDocx.asBlob !== 'function') {
-                        throw new Error('Pustaka pembuat Word belum termuat. Periksa koneksi internet lalu muat ulang aplikasi.');
+                        throw new Error('Pustaka pembuat Word (html-docx-js) belum termuat. Periksa koneksi internet/CDN lalu muat ulang aplikasi.');
+                    }
+                    if (typeof window.JSZip !== 'function') {
+                        throw new Error('Pustaka pengaturan file Word (JSZip) belum termuat. Periksa koneksi internet/CDN lalu muat ulang aplikasi.');
                     }
                     const paper = $('paper');
                     const paperClone = paper.cloneNode(true);
@@ -1242,21 +1247,72 @@
                       </style>`;
                     const html = '<!DOCTYPE html><html><head><meta charset="utf-8">' + style +
                         '</head><body>' + paperClone.innerHTML + '</body></html>';
-                    const blob = window.htmlDocx.asBlob(html, {
+                    // html-docx-js hanya menyematkan gambar yang sudah berupa data URI.
+                    // Logo kop pada aplikasi menggunakan path assets, jadi ubah semua gambar
+                    // pada salinan pratinjau menjadi base64 sebelum dikonversi.
+                    const imgs = Array.from(paperClone.querySelectorAll('img'));
+                    for (const img of imgs) {
+                        if (!img.complete) {
+                            await new Promise((resolve, reject) => {
+                                img.onload = resolve;
+                                img.onerror = () => reject(new Error('Gambar surat gagal dimuat: ' + img.src));
+                            });
+                        }
+                        const src = img.getAttribute('src') || '';
+                        if (src.startsWith('data:')) continue;
+                        if (!img.naturalWidth || !img.naturalHeight) {
+                            throw new Error('Gambar tidak ditemukan atau belum termuat: ' + src);
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = img.naturalWidth;
+                        canvas.height = img.naturalHeight;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0);
+                        try {
+                            img.setAttribute('src', canvas.toDataURL('image/png'));
+                        } catch (imageError) {
+                            throw new Error('Gambar tidak dapat disematkan ke Word. Pastikan gambar berasal dari folder GitHub aplikasi.');
+                        }
+                    }
+
+                    // Ukuran margin dinyatakan dalam twips (1/20 point).
+                    const rawBlob = window.htmlDocx.asBlob(html, {
                         orientation: 'portrait',
-                        pageSize: { width: 12240, height: 18720 },
                         margins: { top: 792, right: 864, bottom: 792, left: 864 }
                     });
-                    const url = URL.createObjectURL(blob);
-                    const a = document.createElement('a');
+
+                    // html-docx-js versi 0.3.1 tidak menyediakan opsi pageSize.
+                    // Karena itu, ukuran kertas F4 ditulis langsung ke OOXML DOCX.
+                    const zip = await window.JSZip.loadAsync(rawBlob);
+                    let documentXml = await zip.file('word/document.xml').async('string');
+                    const f4PageSize = '<w:pgSz w:w="12240" w:h="18720" w:orient="portrait"/>';
+                    if (/<w:pgSz\b[^>]*\/>/.test(documentXml)) {
+                        documentXml = documentXml.replace(/<w:pgSz\b[^>]*\/>/, f4PageSize);
+                    } else {
+                        documentXml = documentXml.replace('</w:sectPr>', f4PageSize + '</w:sectPr>');
+                    }
+                    zip.file('word/document.xml', documentXml);
+                    const blob = await zip.generateAsync({
+                        type: 'blob',
+                        mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+                    });
+
                     const safeNo = String(collect().nomor || 'Nota_Dinas').replace(/[^a-z0-9_-]+/gi, '_');
-                    a.href = url;
-                    a.download = 'Nota_Dinas_' + safeNo + '.docx';
-                    document.body.appendChild(a);
-                    a.click();
-                    a.remove();
-                    setTimeout(() => URL.revokeObjectURL(url), 30000);
-                    status('File Word dibuat dari tampilan pratinjau dan diunduh. Periksa hasilnya di Microsoft Word.', 'ok');
+                    const fileName = 'Nota_Dinas_' + safeNo + '.docx';
+                    if (window.navigator && window.navigator.msSaveOrOpenBlob) {
+                        window.navigator.msSaveOrOpenBlob(blob, fileName);
+                    } else {
+                        const url = URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = fileName;
+                        a.style.display = 'none';
+                        document.body.appendChild(a);
+                        a.click();
+                        a.remove();
+                        setTimeout(() => URL.revokeObjectURL(url), 60000);
+                    }
+                    status('File Word berhasil dibuat. Jika unduhan tidak terlihat, periksa ikon unduhan browser dan izinkan unduhan dari situs ini.', 'ok');
                 } catch (e) {
                     status('Pembuatan Word gagal: ' + e.message, 'err');
                 }
